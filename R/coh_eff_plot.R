@@ -1,20 +1,26 @@
 #' @title Plot Log-Log Test for Proportional Hazards Hypothesis
 #'
-#' @description This function uses the return from the Cox model
-#' to create a log-log plot.
+#' @description This function uses the Kaplan-Meier estimates of each
+#' group to create a log-log plot. Curves from the Cox model are parallel
+#' by construction, so they cannot show a departure from proportional hazards.
 #' @importFrom rlang .data
-#' @param cox_model_prediction Prediction from Cox model.
+#' @param km Kaplan-Meier data from `km_model`.
 #' @return Log-log plot.
 #' @keywords internal
 
-plot_loglog <- function(cox_model_prediction) {
+plot_loglog <- function(km) {
   # strata levels were defined as order actors to extract like this
-  vaccinated_status <- levels(cox_model_prediction$strata)[1]
-  unvaccinated_status <- levels(cox_model_prediction$strata)[2]
+  vaccinated_status <- levels(km$strata)[1]
+  unvaccinated_status <- levels(km$strata)[2]
+
+  # log-log of survival is finite only for time > 0 and 0 < surv < 1
+  km <- km[km$time > 0 & km$surv > 0 & km$surv < 1, ]
+  km$logtime <- log(km$time)
+  km$loglog <- -log(-log(km$surv))
   # Plot colors
   vaccinated_color <- "steelblue"
   unvaccinated_color <- "darkred"
-  plt <- ggplot2::ggplot(data = cox_model_prediction) +
+  plt <- ggplot2::ggplot(data = km) +
     ggplot2::geom_step(ggplot2::aes(x = .data$logtime,
                                     y = .data$loglog,
                                     color = .data$strata)

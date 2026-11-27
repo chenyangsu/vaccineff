@@ -26,8 +26,24 @@ output <- capture_warnings(estimate_vaccineff(vaccineff_data, at = 180))
 ve <- output$result
 
 #### Tests for plot_loglog() ####
-# This test wil be added after refactoring plot_loglog
-# using Cox model prediction
+# log-log curves come from the Kaplan-Meier estimates, so they are not
+# forced to be parallel as curves predicted by the Cox model are
+test_that("`plot_loglog`: uses Kaplan-Meier estimates", {
+  plt <- plot(ve, type = "loglog")
+  km <- ve$kaplan_meier
+  km <- km[km$time > 0 & km$surv > 0 & km$surv < 1, ]
+
+  expect_identical(plt$labels$y, "-Log[-Log[Surv.]]")
+  expect_equal(plt$data$loglog, -log(-log(km$surv)))
+  expect_true(all(is.finite(plt$data$loglog)))
+
+  # gap between groups is not constant over time
+  v <- plt$data[plt$data$strata == "v", ]
+  u <- plt$data[plt$data$strata == "u", ]
+  times <- intersect(v$time, u$time)
+  gap <- v$loglog[match(times, v$time)] - u$loglog[match(times, u$time)]
+  expect_gt(diff(range(gap)), 0.1)
+})
 
 #### Tests for plot_survival() ####
 # test to test default options

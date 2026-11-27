@@ -1,3 +1,10 @@
+# vaccineff (development version)
+
+* `plot(<vaccineff>, type = "loglog")` now draws log-log curves from the
+  Kaplan-Meier estimates of each group. The curves predicted by the Cox model
+  were parallel by construction, so the plot could not show the departure from
+  proportional hazards that the Schoenfeld test message asks users to check.
+
 # vaccineff 1.0.4
 
 `{vaccineff 1.0.4}` patches the package's tests to fix failing CRAN checks. The
